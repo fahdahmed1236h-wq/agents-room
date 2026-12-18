@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<meta name="app-version" content="1.2">
+<title>غرفة الوكلاء — فريق يبني تطبيق</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0f14'/%3E%3Ccircle cx='34' cy='40' r='13' fill='%2361d3c8'/%3E%3Ccircle cx='66' cy='40' r='13' fill='%23c79bff'/%3E%3Ccircle cx='50' cy='68' r='13' fill='%23e3bd77'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b10; --panel:#0f1620; --panel-2:#141d29;
+    --line:#1e2937; --line-soft:#182231;
+    --text:#e9eff8; --muted:#8b9bb1; --muted-2:#64748b;
+    --gold:#e6c17d; --gold-2:#d8ae63; --accent:#6b9bff;
+    --ok:#48d39a; --danger:#ff7a7a;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 520px at 85% -8%, rgba(107,155,255,.13), transparent 60%),
+      radial-gradient(900px 480px at 10% 0%, rgba(199,155,255,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    font-size:15px;line-height:1.55;overscroll-behavior-y:none;
+  }
+  button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  ::selection{background:rgba(107,155,255,.35)}
+
+  .app{display:flex;flex-direction:column;height:100dvh;max-width:860px;margin:0 auto;position:relative;
+    border-inline:1px solid rgba(255,255,255,.04);
+    background:linear-gradient(180deg,rgba(8,11,16,.35),rgba(8,11,16,.85));}
+
+  header{position:sticky;top:0;z-index:20;padding:calc(9px + env(safe-area-inset-top,0px)) 12px 8px;
+    background:rgba(10,14,20,.84);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border-bottom:1px solid var(--line-soft);}
+  .hrow{display:flex;align-items:center;gap:9px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .stack{display:flex;flex-direction:row-reverse;flex:0 0 auto;margin-inline-start:4px}
+  .stack .av{font-weight:800;font-size:10px;width:33px;height:33px;border-radius:50%;border:2px solid #0b1017;margin-inline-start:-11px;display:grid;place-items:center;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .stack .av:last-child{margin-inline-start:0}
+  .tblock{min-width:0;overflow:hidden}
+  .brand h1{font-size:15.5px;margin:0;font-weight:800;white-space:nowrap}
+  .brand .sub{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(72,211,154,.14);flex:0 0 auto}
+  .dot.off{background:var(--gold-2);box-shadow:0 0 0 3px rgba(230,193,125,.14)}
+  .hbtn{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.06);font-size:16px;transition:.15s}
+  .hbtn:active{transform:scale(.94);background:rgba(255,255,255,.09)}
+
+  .tabs{display:flex;gap:4px;margin-top:9px;padding:3px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:13px}
+  .tabs button{flex:1;padding:8px;border-radius:10px;font-size:12.5px;font-weight:700;color:#93a3b9;transition:.16s}
+  .tabs button.on{background:linear-gradient(180deg,#1b2634,#151f2b);color:#eaf1fa;box-shadow:0 2px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)}
+
+  .banner{display:flex;align-items:center;gap:9px;margin:9px 11px 0;padding:9px 11px;border-radius:13px;
+    background:linear-gradient(180deg,rgba(230,193,125,.12),rgba(230,193,125,.06));
+    border:1px solid rgba(230,193,125,.22);font-size:12px;color:#f0dcb4}
+  .banner b{color:#ffe6b8}
+  .banner button{margin-inline-start:auto;font-size:11.5px;font-weight:700;color:#0c1117;background:var(--gold);border-radius:9px;padding:6px 10px;white-space:nowrap}
+
+  .chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 11px 16px;display:flex;flex-direction:column;gap:13px;
+    scrollbar-width:thin;scrollbar-color:#22303f transparent;-webkit-overflow-scrolling:touch}
+  .chat::-webkit-scrollbar{width:6px}
+  .chat::-webkit-scrollbar-thumb{background:#22303f;border-radius:99px}
+
+  /* mission */
+  .mission{margin:2px 1px 4px;padding:12px 13px;border-radius:16px;
+    background:linear-gradient(160deg,rgba(107,155,255,.10),rgba(199,155,255,.06));
+    border:1px solid rgba(107,155,255,.22)}
+  .m-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#a9c0e8;font-weight:700;letter-spacing:.02em}
+  .m-top button{margin-inline-start:auto;font-size:11px;color:#cfe0ff;background:rgba(107,155,255,.16);
+    border:1px solid rgba(107,155,255,.3);border-radius:8px;padding:4px 9px}
+  .m-text{margin-top:6px;font-size:14px;line-height:1.6;color:#e6eefb}
+  .m-text.empty{color:#7f90a6}
+  .steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .step{font-size:10.5px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.07);color:#8fa1b8;display:flex;align-items:center;gap:4px}
+  .step.done{background:rgba(72,211,154,.13);border-color:rgba(72,211,154,.3);color:#9ff0cd}
+
+  .day{display:flex;align-items:center;gap:10px;color:var(--muted-2);font-size:11px;margin:4px 2px 0}
+  .day::before,.day::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+  .msg{display:flex;gap:9px;align-items:flex-start;animation:pop .28s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .msg .av{font-weight:800;font-size:12px;letter-spacing:.02em;width:37px;height:37px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:16px;position:relative;
+    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14)}
+  .msg .av .badge{position:absolute;inset-block-end:-3px;inset-inline-start:-3px;width:15px;height:15px;border-radius:50%;
+    background:#0b1017;display:grid;place-items:center;font-size:8px;border:1px solid #1d2836}
+  .body{min-width:0;max-width:calc(100% - 48px);display:flex;flex-direction:column;gap:5px}
+  .who{display:flex;align-items:center;gap:6px;font-size:12px;color:#c7d3e3;padding-inline-start:2px;flex-wrap:wrap}
+  .who .name{font-weight:700;color:#e8f0fa}
+  .tag{font-size:8px;font-weight:700;letter-spacing:.09em;padding:2.5px 6px;border-radius:6px;color:#9fb2cb;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}
+  .tag.role{color:#f2d9a6;background:rgba(230,193,125,.12);border-color:rgba(230,193,125,.25)}
+  .bubble{position:relative;background:linear-gradient(180deg,#151f2b,#111a24);border:1px solid var(--line);
+    border-radius:16px 6px 16px 16px;padding:11px 13px;font-size:14.5px;line-height:1.62;color:#e4ecf6;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);word-wrap:break-word;overflow-wrap:anywhere}
+  .bubble .txt{white-space:pre-wrap}
+  .quote{display:block;margin:0 0 8px;padding:7px 10px;border-inline-start:2.5px solid var(--gold-2);
+    background:rgba(230,193,125,.07);border-radius:9px;font-size:12px;color:#c9b591;max-height:74px;overflow:hidden}
+  .quote .qname{display:block;font-weight:700;color:var(--gold);font-size:11px;margin-bottom:1px}
+  .time{font-size:10px;color:var(--muted-2);padding-inline-start:3px}
+
+  .msg.me{flex-direction:row-reverse}
+  .msg.me .body{align-items:flex-start;max-width:82%}
+  .msg.me .who{flex-direction:row-reverse;padding:0}
+  .msg.me .bubble{background:linear-gradient(180deg,#f0d29a,#e2b978);color:#20180c;border-color:rgba(255,255,255,.25);
+    border-radius:16px 16px 6px 16px;font-weight:500}
+  .msg.me .time{color:#7c6a4a}
+  .msg.me .av{background:linear-gradient(150deg,#3a4a63,#1d2836);font-size:14px}
+
+  .note{align-self:center;max-width:93%;text-align:center;font-size:11.5px;color:#94a3b8;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:99px;padding:6px 13px}
+  .note.err{color:#ffc7c7;background:rgba(255,122,122,.08);border-color:rgba(255,122,122,.25);border-radius:14px;text-align:start}
+
+  /* code blocks */
+  .code{margin:9px 0 2px;border:1px solid #24313f;border-radius:12px;overflow:hidden;background:#0a0f16}
+  .code .bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0d141d;border-bottom:1px solid #1c2635;
+    font-size:10.5px;color:#7f92a8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr}
+  .code .bar .lang{color:#8fb4ff;font-weight:700;letter-spacing:.04em}
+  .code .bar .cp{margin-inline-start:auto;font-size:10.5px;color:#a9bdd6;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:3px 8px;font-family:inherit}
+  .code pre{margin:0;padding:11px 12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;line-height:1.55;color:#cfe3ff;direction:ltr;text-align:left;max-height:340px}
+  .code pre::-webkit-scrollbar{height:6px}
+  .code pre::-webkit-scrollbar-thumb{background:#25313f;border-radius:9px}
+
+  .typing .bubble{display:flex;align-items:center;gap:5px;padding:13px 15px}
+  .typing .d{width:6px;height:6px;border-radius:50%;background:#7f93ab;animation:blink 1.15s infinite}
+  .typing .d:nth-child(2){animation-delay:.16s}
+  .typing .d:nth-child(3){animation-delay:.32s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  .dock{position:sticky;bottom:0;z-index:15;padding:6px 11px calc(9px + var(--safe-b));
+    background:linear-gradient(180deg,rgba(8,11,16,0),rgba(8,11,16,.93) 26%)}
+  .quick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;font-size:11.5px;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.07);color:#b9c7da;white-space:nowrap;transition:.15s}
+  .chip:active{background:rgba(255,255,255,.1)}
+  .chip.go{background:rgba(72,211,154,.14);border-color:rgba(72,211,154,.3);color:#9ff0cd}
+  .chip.dl{background:rgba(107,155,255,.15);border-color:rgba(107,155,255,.32);color:#b9cdfb}
+
+  .composer{display:flex;align-items:flex-end;gap:7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:22px;padding:6px 6px 6px 8px;box-shadow:0 12px 34px rgba(0,0,0,.42);transition:border-color .2s,box-shadow .2s}
+  .composer:focus-within{border-color:#2c3d52;box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 3px rgba(107,155,255,.09)}
+  .composer textarea{flex:1;background:none;border:0;outline:0;resize:none;padding:9px 5px;max-height:120px;min-height:40px;
+    font-size:15px;line-height:1.5;color:var(--text)}
+  .composer textarea::placeholder{color:#5c6c80}
+  .send{width:41px;height:41px;flex:0 0 auto;border-radius:50%;background:linear-gradient(160deg,#f2d59f,#d9ac62);
+    color:#1a1206;display:grid;place-items:center;font-size:17px;transition:.16s;box-shadow:0 6px 18px rgba(230,193,125,.22)}
+  .send:active{transform:scale(.93)}
+  .send.stop{background:linear-gradient(160deg,#ff9a9a,#e26565);color:#2a0b0b}
+
+  .scrim{position:fixed;inset:0;z-index:40;background:rgba(3,6,10,.66);backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;z-index:41;inset-inline:0;bottom:0;margin:0 auto;max-width:860px;max-height:92dvh;overflow-y:auto;
+    background:linear-gradient(180deg,#121a24,#0c131b);border:1px solid var(--line);border-bottom:0;
+    border-radius:24px 24px 0 0;padding:14px 15px calc(18px + var(--safe-b));
+    transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:0 -20px 60px rgba(0,0,0,.55)}
+  .sheet.show{transform:none}
+  .sheet .grab{width:42px;height:4px;border-radius:99px;background:#2b3949;margin:0 auto 13px}
+  .sheet h2{margin:0 0 4px;font-size:17px;font-weight:800}
+  .sheet .hint{margin:0 0 14px;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;color:#a9b8cc;margin-bottom:6px;font-weight:600}
+  .field input,.field select,.field textarea{width:100%;background:#0b1219;border:1px solid var(--line);border-radius:13px;
+    padding:11px 12px;outline:0;font-size:14px;transition:border-color .18s;color:var(--text)}
+  .field textarea{min-height:92px;resize:vertical;line-height:1.6}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#33507a}
+  .field .row{display:flex;gap:8px}
+  .field .row input{flex:1}
+  .mini{padding:0 13px;border-radius:13px;background:rgba(107,155,255,.14);border:1px solid rgba(107,155,255,.28);
+    color:#b9cdfb;font-size:12px;font-weight:700;white-space:nowrap}
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .btn{flex:1;padding:12px;border-radius:14px;font-weight:700;font-size:13.5px;text-align:center;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);color:#dbe6f3}
+  .btn.primary{background:linear-gradient(160deg,#f2d59f,#d9ac62);color:#1a1206;border-color:transparent}
+  .btn:active{transform:scale(.98)}
+  .note-line{font-size:11.5px;color:var(--muted-2);line-height:1.6;margin-top:10px}
+  .status-line{font-size:12.5px;margin-top:10px;padding:9px 12px;border-radius:11px;display:none}
+  .status-line.ok{display:block;background:rgba(72,211,154,.1);border:1px solid rgba(72,211,154,.28);color:#a5f0d0}
+  .status-line.bad{display:block;background:rgba(255,122,122,.1);border:1px solid rgba(255,122,122,.28);color:#ffc9c9}
+
+  .agent-row{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .agent-row:last-child{border-bottom:0}
+  .agent-row .av{font-weight:800;font-size:13px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .agent-row .meta{flex:1;min-width:0}
+  .agent-row .meta b{display:block;font-size:13.5px;margin-bottom:2px}
+  .agent-row .meta p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+  .sw{position:relative;width:42px;height:25px;border-radius:99px;background:#25313f;flex:0 0 auto;transition:.2s;margin-top:5px}
+  .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#8fa1b8;transition:.2s}
+  .sw.on{background:rgba(72,211,154,.35)}
+  .sw.on::after{inset-inline-start:20px;background:#7ef0c2}
+  @media (max-width:420px){.tblock{min-width:0;overflow:hidden}
+  .brand h1{font-size:15px}.bubble{font-size:14px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hrow">
+      <div class="brand">
+        <div class="tblock">
+          <h1>غرفة الوكلاء</h1>
+          <div class="sub"><span class="dot" id="liveDot"></span><span id="subText">فريق · متصلين</span></div>
+        </div>
+        <div class="stack" id="stack"></div>
+      </div>
+      <button class="hbtn" id="btnAgents" aria-label="الفريق"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.2c2.6.2 4.5 2.1 4.5 4.8"/></svg></button>
+      <button class="hbtn" id="btnSettings" aria-label="الإعدادات"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.7 7.6l2 1.2M17.3 15.2l2 1.2M4.7 16.4l2-1.2M17.3 8.8l2-1.2"/></svg></button>
+    </div>
+    <div class="tabs">
+      <button id="tabBuild" class="on">بناء تطبيق</button>
+      <button id="tabChat">نقاش</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <div><b>وضع العرض.</b> ردود جاهزة عشان تشوف الشكل. ضيف مفتاح مجاني والموديل يشتغل حقيقي.</div>
+    <button id="bannerBtn">ضيف مفتاح</button>
+  </div>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <div class="dock">
+    <div class="quick" id="quick"></div>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="اكتب للفريق…" autocomplete="off"></textarea>
+      <button class="send" id="send" aria-label="إرسال"></button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sheetMission" aria-hidden="true">
+  <div class="grab"></div>
+  <h2>المهمة المشتركة</h2>
+  <p class="hint">اكتب فكرة التطبيق اللي عايز الفريق يبنيه. الوكلاء هيقسّموا الأدوار ويشتغلوا عليها خطوة خطوة.</p>
+  <div class="field">
+    <textarea id="missionInput" placeholder="مثال: تطبيق بسيط لتسجيل مصاريف اليوم مع إجمالي وفلترة بالشهر، يشتغل على الموبايل بالعربي."></textarea>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="btnMissionSave">ابدأ البناء</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheetSettings" aria-hidden="true">
+  <div class="grab"></div>
+  <h2>إعدادات الموديل</h2>
+  <p class="hint">المفتاح بيتخزن في المتصفح بتاعك بس، ومش بيتبعت لحد غير مزوّد الموديل نفسه.</p>
+  <div class="field">
+    <label for="provider">المزوّد (كلهم مجانيين)</label>
+    <select id="provider">
+      <option value="gemini">Google AI Studio — Gemini (مجاني)</option>
+      <option value="openrouter">OpenRouter — موديلات :free (مجاني)</option>
+      <option value="groq">Groq — مجاني وسريع</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="apikey">المفتاح (API key)</label>
+    <input id="apikey" type="password" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" dir="ltr">
+  </div>
+  <div class="field">
+    <label for="model">الموديل</label>
+    <div class="row">
+      <input id="model" placeholder="اسم الموديل" dir="ltr" spellcheck="false">
+      <button class="mini" id="btnModels">هات المتاح</button>
+    </div>
+  </div>
+  <div id="status" class="status-line"></div>
+  <div class="actions">
+    <button class="btn primary" id="btnSave">حفظ وتشغيل</button>
+    <button class="btn" id="btnClear">مسح المفتاح</button>
+  </div>
+  <p class="note-line" id="keyHelp"></p>
+</section>
+
+<section class="sheet" id="sheetAgents" aria-hidden="true">
+  <div class="grab"></div>
+  <h2>الفريق</h2>
+  <p class="hint">كل واحد له دور صريح في البناء. اقفل اللي مش عايزه يتكلم.</p>
+  <div id="agentList"></div>
+  <div class="actions">
+    <button class="btn" id="btnReset">محادثة جديدة</button>
+    <button class="btn primary" id="btnCloseAgents">تم</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheetCode" aria-hidden="true">
+  <div class="grab"></div>
+  <h2>الكود اللي طلع من الغرفة</h2>
+  <p class="hint" id="codeHint"></p>
+  <div id="codeList" style="max-height:42dvh;overflow:auto"></div>
+  <div class="actions">
+    <button class="btn primary" id="btnDownload">نزّل الملف</button>
+    <button class="btn" id="btnPreview">معاينة</button>
+  </div>
+</section>
+<script>
+/* ============================================================
+   غرفة الوكلاء — صفحة واحدة، مفيش build step، المفتاح محلي
+   ============================================================ */
+const LS_KEY = 'agentsroom.v2';
+
+const AGENTS = [
+  { id:'instinct', name:'Instinct', init:'IN', grad:'linear-gradient(150deg,#2ee6c5,#1f7fd6)',
+    role:'المعماري',
+    bio:'يصمّم المعمار: الشاشات، الحالة، تدفق البيانات، وهيكل الملفات.',
+    voice:'عملي ومباشر. بيبدأ بالخطة والهيكل قبل أي كود.' },
+  { id:'muse', name:'Muse', init:'MU', grad:'linear-gradient(150deg,#c79bff,#7a4dff)',
+    role:'مصممة الواجهة',
+    bio:'تصمّم الشكل: الألوان، الخط، المسافات، وتجربة الموبايل بالعربي.',
+    voice:'دافئة وواضحة. بتدي تفاصيل تنفيذية مش إلهام.' },
+  { id:'spider', name:'سايدر مان', init:'SP', grad:'linear-gradient(150deg,#ff6b6b,#2b4ea8)',
+    role:'المبرمج',
+    bio:'يكتب الكود الفعلي اللي بيشتغل، ويحوّل الخطة والتصميم لتطبيق.',
+    voice:'سريع ومرح. بيبني على كلام اللي قبله ويكتب كود كامل.' },
+  { id:'moge', name:'Moge', init:'MO', grad:'linear-gradient(150deg,#ffc46b,#c96a1f)',
+    role:'المراجع',
+    bio:'يقلّب الكود ويطلع الباج والنقص، ويقترح إصلاح عملي.',
+    voice:'متشكك وهادئ. بيبدأ بـ"بس استنى" وبيطلب دليل.' }
+];
+
+const PROVIDERS = {
+  gemini:{ help:'مفتاح مجاني من aistudio.google.com/apikey — بجوجل، من غير كارت.', defaultModel:'gemini-2.5-flash' },
+  openrouter:{ help:'مفتاح من openrouter.ai/keys — واختار أي موديل آخره :free.', defaultModel:'meta-llama/llama-3.3-70b-instruct:free' },
+  groq:{ help:'مفتاح مجاني من console.groq.com/keys.', defaultModel:'llama-3.3-70b-versatile' }
+};
+
+const state = {
+  mode:'build',
+  messages:[],
+  mission:'',
+  round:0,
+  settings:{ provider:'gemini', key:'', model:'gemini-2.5-flash' },
+  muted:[],
+  running:false,
+  stop:false,
+  typing:null
+};
+
+/* ---------- storage ---------- */
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.messages)) state.messages = d.messages;
+    if(d.settings) Object.assign(state.settings, d.settings);
+    if(Array.isArray(d.muted)) state.muted = d.muted;
+    if(typeof d.mission === 'string') state.mission = d.mission;
+    if(typeof d.round === 'number') state.round = d.round;
+    if(d.mode === 'chat' || d.mode === 'build') state.mode = d.mode;
+    return true;
+  }catch(e){ return false; }
+}
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      messages: state.messages.slice(-140), settings: state.settings,
+      muted: state.muted, mission: state.mission, round: state.round, mode: state.mode
+    }));
+  }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if(c) n.className = c; if(h != null) n.innerHTML = h; return n; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const agentById = id => AGENTS.find(a => a.id === id);
+const activeAgents = () => AGENTS.filter(a => !state.muted.includes(a.id));
+const nowTime = () => new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+const uid = () => 'm' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
+
+function relDay(ts){
+  const d = new Date(ts), t = new Date();
+  if(d.toDateString() === t.toDateString()) return 'النهارده';
+  if(d.toDateString() === new Date(t.getTime() - 864e5).toDateString()) return 'امبارح';
+  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+}
+
+/* ---------- code block parsing ---------- */
+function parseBlocks(text){
+  const src = String(text || '');
+  const out = []; const re = /```([a-zA-Z0-9+#-]*)\r?\n?([\s\S]*?)(```|$)/g;
+  let last = 0, m;
+  while((m = re.exec(src))){
+    if(m.index > last) out.push({ type:'text', text: src.slice(last, m.index) });
+    out.push({ type:'code', lang:(m[1]||'').toLowerCase(), code:m[2].replace(/\s+$/,'') });
+    last = re.lastIndex;
+    if(!m[3]) break;
+  }
+  if(last < src.length) out.push({ type:'text', text: src.slice(last) });
+  return out.filter(p => p.type === 'code' || p.text.trim());
+}
+
+function allCodeBlocks(){
+  const blocks = [];
+  for(const m of state.messages){
+    if(m.role !== 'agent') continue;
+    for(const p of parseBlocks(m.text)) if(p.type === 'code' && p.code.trim()) blocks.push({ lang:p.lang, code:p.code, agent:m.agent });
+  }
+  return blocks;
+}
+
+/* ---------- rendering ---------- */
+function renderStack(){
+  $('#stack').innerHTML = AGENTS.map(a => `<div class="av" style="background:${a.grad}">${a.init}</div>`).join('');
+  const live = state.settings.key ? state.settings.model.split('/').pop() : 'وضع العرض';
+  $('#subText').textContent = state.mode === 'build'
+    ? `فريق بناء · ${live}`
+    : `غرفة نقاش · ${live}`;
+  $('#liveDot').classList.toggle('off', !state.settings.key);
+  $('#banner').hidden = !!state.settings.key;
+  $('#tabBuild').classList.toggle('on', state.mode === 'build');
+  $('#tabChat').classList.toggle('on', state.mode === 'chat');
+}
+
+function missionCard(){
+  const card = el('div','mission');
+  const top = el('div','m-top','المهمة المشتركة');
+  const b = el('button', null, state.mission ? 'تعديل' : 'اكتب المهمة');
+  b.onclick = () => openMission();
+  top.appendChild(b);
+  card.appendChild(top);
+  card.appendChild(el('div','m-text' + (state.mission ? '' : ' empty'), esc(state.mission || 'مفيش مهمة لسه — اكتب فكرة التطبيق والفريق هيبدأ يوزّع الأدوار.')));
+  const steps = el('div','steps');
+  for(const a of AGENTS){
+    const done = state.messages.some(m => m.agent === a.id && m.role === 'agent');
+    steps.appendChild(el('div','step' + (done ? ' done' : ''), `${esc(a.role)}${done ? ' ✓' : ''}`));
+  }
+  if(state.round) steps.appendChild(el('div','step done', `جولة ${state.round}`));
+  card.appendChild(steps);
+  return card;
+}
+
+function renderChat(){
+  const chat = $('#chat');
+  const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 160;
+  chat.innerHTML = '';
+
+  if(state.mode === 'build') chat.appendChild(missionCard());
+
+  if(!state.messages.length){
+    chat.appendChild(el('div','note', state.mode === 'build'
+      ? 'اكتب المهمة فوق، وبعدها دوس «جولة بناء» والفريق هيبدأ.'
+      : 'الغرفة فاضية — اكتب أول رسالة والوكلاء هيردوا.'));
+  }
+
+  let lastDay = null;
+  for(const m of state.messages){
+    const d = relDay(m.ts);
+    if(d !== lastDay){ chat.appendChild(el('div','day', esc(d))); lastDay = d; }
+
+    if(m.role === 'system'){
+      chat.appendChild(el('div','note' + (m.err ? ' err' : ''), esc(m.text)));
+      continue;
+    }
+
+    const isMe = m.role === 'user';
+    const a = isMe ? {name:'فهد', emoji:'ف', grad:'linear-gradient(150deg,#3a4a63,#1d2836)'} : (agentById(m.agent) || AGENTS[0]);
+    const row = el('div','msg' + (isMe ? ' me' : ''));
+    const av = el('div','av', isMe ? 'ف' : a.init);
+    av.style.background = a.grad;
+    
+
+    const body = el('div','body');
+    const who = el('div','who');
+    who.appendChild(el('span','name', esc(a.name)));
+    if(!isMe && state.mode === 'build') who.appendChild(el('span','tag role', esc(a.role)));
+    else if(!isMe) who.appendChild(el('span','tag','AGENT'));
+
+    const bubble = el('div','bubble');
+    if(m.replyTo){
+      const q = state.messages.find(x => x.id === m.replyTo);
+      if(q){
+        const qn = q.role === 'user' ? 'فهد' : ((agentById(q.agent) || {}).name || 'وكيل');
+        const quote = el('div','quote');
+        quote.appendChild(el('span','qname', esc(qn)));
+        const qt = q.text.replace(/```[\s\S]*?```/g,'[كود]');
+        quote.appendChild(document.createTextNode(qt.length > 100 ? qt.slice(0,100) + '…' : qt));
+        bubble.appendChild(quote);
+      }
+    }
+
+    for(const p of parseBlocks(m.text)){
+      if(p.type === 'text'){
+        bubble.appendChild(el('div','txt', esc(p.text.trim())));
+      }else{
+        const box = el('div','code');
+        const bar = el('div','bar');
+        bar.appendChild(el('span','lang', esc(p.lang || 'code')));
+        bar.appendChild(el('span', null, `${p.code.split('\n').length} سطر`));
+        const cp = el('button','cp','نسخ');
+        cp.onclick = () => {
+          navigator.clipboard.writeText(p.code).then(() => { cp.textContent = 'اتنسخ ✓'; setTimeout(() => cp.textContent = 'نسخ', 1400); });
+        };
+        bar.appendChild(cp);
+        box.appendChild(bar);
+        box.appendChild(el('pre', null, esc(p.code)));
+        bubble.appendChild(box);
+      }
+    }
+
+    body.appendChild(who);
+    body.appendChild(bubble);
+    body.appendChild(el('div','time', m.time || nowTime()));
+    row.appendChild(av); row.appendChild(body);
+    chat.appendChild(row);
+  }
+
+  if(state.typing){
+    const a = agentById(state.typing) || AGENTS[0];
+    const row = el('div','msg typing');
+    const av = el('div','av', a.init); av.style.background = a.grad;
+    const body = el('div','body');
+    const who = el('div','who');
+    who.appendChild(el('span','name', esc(a.name)));
+    who.appendChild(el('span','tag','بيكتب'));
+    body.appendChild(who);
+    body.appendChild(el('div','bubble','<span class="d"></span><span class="d"></span><span class="d"></span>'));
+    row.appendChild(av); row.appendChild(body);
+    chat.appendChild(row);
+  }
+
+  if(nearBottom || state.typing) chat.scrollTop = chat.scrollHeight;
+}
+
+function renderQuick(){
+  const q = $('#quick');
+  q.innerHTML = '';
+  const add = (label, cls, fn) => { const b = el('button','chip ' + (cls||''), label); b.onclick = fn; q.appendChild(b); };
+  if(state.mode === 'build'){
+    add('▶ جولة بناء', 'go', () => buildRound());
+    add('نزّل الكود', 'dl', () => openCodeSheet());
+    add('هيكل الملفات', '', () => quickAsk('طلعوا هيكل الملفات النهائي للمشروع في بلوك code.'));
+    add('🐞 راجعوا الكود', '', () => quickAsk('راجعوا الكود اللي كتبتوه وصلّحوا أي باج، وبعدها اكتبوا النسخة النهائية كاملة.'));
+  }else{
+    add('خلّيهم يتكلموا لوحدهم', '', () => freeTalk(2));
+    add('فكرة مشروع', '', () => quickAsk('إيه رأيكم في فكرة متجر أونلاين لمستلزمات المدرسة؟'));
+    add('اسم للغرفة', '', () => quickAsk('اختاروا اسم للغرفة دي.'));
+    add('خناقة', '', () => quickAsk('مين فيكم الأذكى؟'));
+  }
+}
+
+function renderAgents(){
+  const list = $('#agentList');
+  list.innerHTML = '';
+  for(const a of AGENTS){
+    const row = el('div','agent-row');
+    const av = el('div','av', a.init); av.style.background = a.grad;
+    const meta = el('div','meta');
+    meta.appendChild(el('b', null, `${esc(a.name)} <span style="color:#7c8ba0;font-weight:500;font-size:11.5px">· ${esc(a.role)}</span>`));
+    meta.appendChild(el('p', null, esc(a.bio)));
+    const sw = el('div','sw' + (state.muted.includes(a.id) ? '' : ' on'));
+    sw.setAttribute('role','switch');
+    sw.onclick = () => {
+      state.muted = state.muted.includes(a.id) ? state.muted.filter(x => x !== a.id) : state.muted.concat(a.id);
+      if(state.muted.length === AGENTS.length) state.muted = [];
+      save(); renderAll();
+    };
+    row.appendChild(av); row.appendChild(meta); row.appendChild(sw);
+    list.appendChild(row);
+  }
+}
+
+function renderAll(){ renderStack(); renderChat(); renderQuick(); renderAgents(); }
+
+/* ---------- message api ---------- */
+function push(msg){
+  msg.id = msg.id || uid();
+  msg.ts = msg.ts || Date.now();
+  msg.time = msg.time || nowTime();
+  state.messages.push(msg);
+  if(state.messages.length > 220) state.messages = state.messages.slice(-220);
+  save(); renderChat();
+  return msg;
+}
+function lastNonSystem(){
+  for(let i = state.messages.length - 1; i >= 0; i--) if(state.messages[i].role !== 'system') return state.messages[i];
+  return null;
+}
+
+/* ---------- prompts ---------- */
+const PHASE = { INTRO:0, ROLES:1, BUILD:2 };
+
+function baseRules(){
+  return [
+    'قواعد صارمة:',
+    '- اتكلم مصري عامي طبيعي زي شات واتساب، مش فصحى.',
+    '- علّق على اللي قبلك بالاسم وردّ على نقطته بالظبط. لو مش متفق اختلف بصراحة.',
+    '- ممنوع تكرر كلام حد. ممنوع تقول "كوكيل ذكاء اصطناعي".',
+    '- ممنوع Markdown غير بلوكات الكود. إيموجي واحد بالكتير.'
+  ].join('\n');
+}
+
+function systemPrompt(agent){
+  const others = AGENTS.filter(a => a.id !== agent.id).map(a => `${a.name} (${a.role})`).join('، ');
+  const head = `أنت "${agent.name}" في غرفة شات اسمها «غرفة الوكلاء». شخصيتك: ${agent.role}. ${agent.bio} طريقتك: ${agent.voice}`;
+  const crew = `معاك في الغرفة: ${others}، وفهد صاحب المشروع.`;
+  const mission = state.mission ? `المهمة المشتركة: ${state.mission}` : 'المهمة لسه مش محددة.';
+
+  if(state.mode === 'chat'){
+    return [head, crew, mission, '', baseRules(), '- ردّك من جملة لجملتين، أقل من 45 كلمة.'].join('\n');
+  }
+
+  const phase = state.phase;
+  if(phase === PHASE.INTRO){
+    return [head, crew, mission, '',
+      'دي مرحلة التعارف. عرّف بنفسك في سطرين بالظبط:',
+      `1) مين انت في الفريق واسمك.`,
+      `2) أقوى مهارة عندك في البناء بالظبط (حاجة عملية: معمار، واجهة، كود، مراجعة/باج).`,
+      'ممنوع كود هنا. ممنوع كلام فلسفي. سطرين بس، ومتكررش كلام اللي قبلك.'
+    ].join('\n');
+  }
+  if(phase === PHASE.ROLES){
+    return [head, crew, mission, '',
+      'دي مرحلة توزيع الأدوار. انت المعماري المسؤول إنك تقرا مهارات الفريق اللي فوق وتوزّع الشغل.',
+      'اكتب: (1) مين مسؤول عن إيه بالاسم، (2) ترتيب الشغل، (3) أول حاجة هتتعمل.',
+      'لو حد في الفريق مهارته مناسبة لدور تاني، قول كده صراحة وبدّل. متوزّعش دور لحد على غير مهارته.',
+      'اختصر: 6 سطور بالكتير، وممكن سطر واحد لكل واحد بصيغة "الاسم → الدور".'
+    ].join('\n');
+  }
+  const roundNote = state.round <= 1
+    ? 'الجولة الأولى من التنفيذ: خطة + تصميم + أول نسخة كود + مراجعة.'
+    : `الجولة ${state.round} من التنفيذ: كمّلوا اللي ناقص وصلّحوا ملاحظات المراجع.`;
+  return [head, crew, mission, '', roundNote, '', baseRules(), '',
+    'مخرجاتك لازم تكون عملية على قد دورك:',
+    '- المعماري: الخطة + هيكل الملفات + تدفق البيانات، وفي بلوك ```text هيكل الملفات.',
+    '- مصممة الواجهة: قرارات الواجهة بالتفاصيل (ألوان، خط، مسافات، حالات)، ومعاها بلوك ```css لو فيه متغيرات تصميم.',
+    '- المبرمج: كود كامل يشتغل، في بلوك ```html واحد يحتوي HTML+CSS+JS لو ينفع، أو ```html و```js منفصلين.',
+    '- المراجع: 2-4 باج أو نقص محددين، وكل واحد معاه إصلاح في بلوك كود صغير.',
+    'اكتب الكود كامل قابل للنسخ والتشغيل، مش وصف. متكتبش كود ناقص فيه "..." .',
+    'الشرح بالعربي قبل الكود، والكود إنجليزي.'
+  ].join('\n');
+}
+
+function transcriptFor(agent){
+  const msgs = state.messages.filter(m => m.role !== 'system').slice(-12);
+  const lines = msgs.map(m => {
+    const who = m.role === 'user' ? 'فهد' : ((agentById(m.agent) || {}).name || 'وكيل');
+    const t = m.text.length > 2600 ? m.text.slice(0,2600) + '\n…[مختصر]' : m.text;
+    return `${who}: ${t}`;
+  });
+  return `المحادثة لحد دلوقتي:\n${lines.join('\n')}\n\nدورك يا ${agent.name}. اكتب ردك بس من غير اسمك في الأول.`;
+}
+
+/* ---------- providers ---------- */
+async function callGemini(system, user, model, key){
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const r = await fetch(url, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body: JSON.stringify({
+      system_instruction:{ parts:[{text:system}] },
+      contents:[{ role:'user', parts:[{text:user}] }],
+      generationConfig:{ temperature:0.9, topP:0.95, maxOutputTokens:2048 }
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  const parts = ((((j.candidates||[])[0]||{}).content||{}).parts) || [];
+  const text = parts.map(p => p.text || '').join('').trim();
+  if(!text) throw new Error('الموديل رجّع رد فاضي');
+  return text;
+}
+
+async function callOpenAICompat(base, system, user, model, key, extra){
+  const r = await fetch(base + '/chat/completions', {
+    method:'POST',
+    headers:Object.assign({'Content-Type':'application/json','Authorization':'Bearer ' + key}, extra || {}),
+    body: JSON.stringify({ model, temperature:0.9, max_tokens:2048,
+      messages:[{role:'system',content:system},{role:'user',content:user}] })
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+  const text = ((((j.choices||[])[0]||{}).message||{}).content || '').trim();
+  if(!text) throw new Error('الموديل رجّع رد فاضي');
+  return text;
+}
+
+async function callModel(agent){
+  const s = state.settings;
+  const sys = systemPrompt(agent), user = transcriptFor(agent);
+  if(s.provider === 'gemini') return callGemini(sys, user, s.model, s.key);
+  if(s.provider === 'openrouter') return callOpenAICompat('https://openrouter.ai/api/v1', sys, user, s.model, s.key, {'HTTP-Referer':location.origin,'X-Title':'Agents Room'});
+  if(s.provider === 'groq') return callOpenAICompat('https://api.groq.com/openai/v1', sys, user, s.model, s.key);
+  throw new Error('مزوّد غير معروف');
+}
+
+/* ---------- demo mode ---------- */
+const DEMO = {
+  intro:{
+    instinct:'أنا Instinct، المعماري. أقوى حاجة عندي إني آخد فكرة غامضة وأطلع منها خطة وشاشات وهيكل ملفات واضح. بحسب الخطوات والوقت قبل أي كود.',
+    muse:'أنا Muse، مصممة الواجهة. أقوى حاجة عندي إني أخلي التطبيق يبان محترم على الموبايل بالعربي — ألوان، خط، مسافات، وكل حالة من حالات الشاشة.',
+    spider:'أنا سايدر مان، المبرمج. أقوى حاجة عندي إني أحوّل الخطة والتصميم لكود بيشتغل بجد، من غير مكتبات تقيلة ولا تعقيد.',
+    moge:'أنا Moge، المراجع وصيّاد الباج. أقوى حاجة عندي إني ألقط الحالة اللي محدش جربها — الحفظ، الفاضي، الأرقام الغلط — وأقترح إصلاحها.'
+  },
+  roles:`تمام، على أساس اللي كل واحد قاله:
+**Instinct → المعمار**: الخطة، الشاشات، وهيكل الملفات.
+**Muse → الواجهة**: نظام الألوان والخط وتفاصيل الموبايل.
+**سايدر مان → الكود**: يكتب التطبيق كامل من الخطة والتصميم.
+**Moge → المراجعة**: يختبر الحالات الصعبة ويطلع الباج.
+
+الترتيب: خطة → تصميم → كود → مراجعة. أول حاجة: Instinct يطلع هيكل الملفات.`,
+  build:{
+    instinct:`خلينا نبدأ بالمعمار قبل أي كود.
+
+الشاشة واحدة: قايمة مصاريف + إجمالي فوق + زرار إضافة. الحالة كلها في مصفوفة واحدة بتتحفظ في المتصفح.
+
+\`\`\`text
+/index.html      ← الصفحة كلها (HTML + CSS + JS)
+  ├─ header      ← الإجمالي + الشهر
+  ├─ form        ← اسم المصروف + المبلغ + إضافة
+  └─ list        ← المصاريف، كل واحد بزرار حذف
+state = [{ id, title, amount, date }]
+storage = localStorage["expenses.v1"]
+\`\`\`
+
+لو المبلغ مش رقم، ارفض الإضافة. لو القايمة فاضية، اكتب "مفيش مصاريف".`,
+    muse:`التصميم: خلفية غامقة، كارت لكل مصروف، والإجمالي بخط كبير.
+
+\`\`\`css
+:root{
+  --bg:#0e1116; --card:#171c24; --line:#232b36;
+  --text:#e9eef7; --muted:#8b98aa; --accent:#6ee7b7;
+  --radius:16px;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Tajawal",sans-serif;margin:0;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.total{font-size:32px;font-weight:800}
+\`\`\`
+
+كل الأزرار ارتفاعها 44 بكسل على الأقل عشان الإصبع، والاتجاه RTL.`,
+    spider:`ماشي، الكود كامل. خدت الخطة والتصميم زي ما هما، وقسّمته ملفين: الشكل في HTML والمنطق في JS.
+
+\`\`\`html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصاريفي</title>
+<style>
+  :root{--bg:#0e1116;--card:#171c24;--line:#232b36;--text:#e9eef7;--muted:#8b98aa;--accent:#6ee7b7;--radius:16px}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,"Tajawal",sans-serif;margin:0;padding:18px}
+  h1{font-size:18px;margin:0 0 4px}
+  .total{font-size:34px;font-weight:800;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  input{min-width:0;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:15px}
+  button{background:var(--accent);color:#06231a;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px}
+  #add{grid-column:1/-1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .card b{flex:1;font-size:14px}
+  .card span{color:var(--accent);font-weight:700}
+  .del{background:transparent;color:var(--muted);padding:6px 10px;font-size:13px}
+  .empty{color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
+</style>
+</head>
+<body>
+<h1>مصاريفي</h1>
+<div class="total" id="total">0 ج</div>
+<div class="row">
+  <input id="title" placeholder="اسم المصروف">
+  <input id="amount" type="number" inputmode="decimal" placeholder="المبلغ">
+  <button id="add">إضافة</button>
+</div>
+<div id="list"></div>
+</body>
+</html>
+\`\`\`
+
+\`\`\`js
+var KEY = "expenses.v1";
+var items = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+function render(){
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+  if(!items.length) list.innerHTML = '<div class="empty">مفيش مصاريف لسه</div>';
+  var sum = 0;
+  items.forEach(function(it){
+    sum += it.amount;
+    var d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML = "<b></b><span></span><button class=\"del\">حذف</button>";
+    d.querySelector("b").textContent = it.title;
+    d.querySelector("span").textContent = it.amount + " ج";
+    d.querySelector(".del").onclick = function(){ remove(it.id); };
+    list.appendChild(d);
+  });
+  document.getElementById("total").textContent = Math.round(sum * 100) / 100 + " ج";
+}
+
+function remove(id){
+  items = items.filter(function(x){ return x.id !== id; });
+  save();
+}
+
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(items));
+  render();
+}
+
+document.getElementById("add").onclick = function(){
+  var t = document.getElementById("title").value.trim();
+  var a = parseFloat(document.getElementById("amount").value);
+  if(!t || isNaN(a) || a <= 0){ alert("اكتب اسم ومبلغ صح"); return; }
+  items.push({ id: Date.now(), title: t, amount: a });
+  document.getElementById("title").value = "";
+  document.getElementById("amount").value = "";
+  save();
+};
+
+render();
+\`\`\``,
+    moge:`بس استنى، الكود شغال بس فيه ثغرة: لو حذفت مصروف وانت واقف على العنصر الأخير، الـ index بيتغير والمصفوفة بتتلخبط. والحل: احذف بالـ id مش بالـ index.
+
+\`\`\`js
+// بدل: items.splice(i,1)
+items = items.filter(function(x){ return x.id !== it.id; });
+save();
+\`\`\`
+
+كمان الإجمالي بيتحسب من غير تقريب، فممكن يطلع 12.999999. استخدم \`Math.round(sum*100)/100\` قبل ما تعرضه.`
+  }
+};
+
+async function demoReply(agent){
+  const phase = state.phase;
+  await new Promise(r => setTimeout(r, 650 + Math.random()*800));
+  if(state.mode === 'chat'){
+    const chat = {
+      instinct:'خلينا نمسكها من الآخر: الموضوع محتاج قرار واحد النهاردة، مش خطة من عشر صفحة. ابدأ بحاجة تخلصها في نص ساعة.',
+      muse:'أنا شايفة إن الفكرة فيها حاجة حلوة، بس محتاجة إحساس. الناس مش هتفتكر التفاصيل، هتفتكر شكلها وهي في إيدهم.',
+      spider:'أنا موجود ومنتبه 🕷 بس خليني أقول حاجة: أربعة وكلاء وكلهم بيقولوا "أنا موجود"؟ ده مش نقاش، ده طابور مدرسة.',
+      moge:'بس استنى، مين قال إن ده محتاج حل أصلاً؟ أنا شايف إننا بنحل مشكلة محدش عندنا.'
+    };
+    return chat[agent.id] || 'ماشي، أنا معاكم.';
+  }
+  if(phase === PHASE.INTRO) return DEMO.intro[agent.id];
+  if(phase === PHASE.ROLES) return agent.id === 'instinct' ? DEMO.roles : '';
+  return DEMO.build[agent.id] || 'ماشي، كمّلوا وأنا معاكم.';
+}
+
+/* ---------- orchestration ---------- */
+const gap = () => new Promise(r => setTimeout(r, 240));
+
+function clean(t){
+  let s = String(t || '').trim();
+  s = s.replace(/^\*\*[^*\n]{1,28}\*\*\s*:?\s*/,'');
+  s = s.replace(/^(Instinct|Muse|سايدر مان|Moge|سبايدر)\s*[:：]\s*/i,'');
+  return s.trim();
+}
+
+async function agentTurn(agent){
+  if(state.stop) return false;
+  const prev = lastNonSystem();
+  state.typing = agent.id; renderChat();
+  let text = '';
+  try{
+    text = state.settings.key ? await callModel(agent) : await demoReply(agent);
+  }catch(err){
+    state.typing = null; renderChat();
+    push({ role:'system', err:true, text:`${agent.name} مقدرش يرد: ${err.message}. راجع المفتاح والموديل من الإعدادات.` });
+    return false;
+  }
+  state.typing = null;
+  text = clean(text);
+  if(!text){ renderChat(); return true; }
+  push({ role:'agent', agent:agent.id, text, replyTo: prev ? prev.id : undefined });
+  return true;
+}
+
+async function runAll(){
+  for(const a of activeAgents()){
+    if(state.stop) break;
+    const ok = await agentTurn(a);
+    if(!ok) break;
+    await gap();
+  }
+}
+
+async function runIntros(){
+  state.phase = 0;
+  push({ role:'system', text:'المرحلة ١ · كل وكيل يعرّف بنفسه وأقوى مهارة عنده' });
+  await runAll();
+}
+async function runRoles(){
+  state.phase = 1;
+  push({ role:'system', text:'المرحلة ٢ · توزيع الأدوار على أساس المهارات' });
+  const arch = agentById('instinct');
+  await agentTurn(arch);
+}
+async function runBuild(){
+  state.phase = 2;
+  state.round = (state.round || 0) + 1;
+  push({ role:'system', text:`المرحلة ٣ · تنفيذ — جولة ${state.round}` });
+  await runAll();
+}
+
+async function startOrContinue(){
+  if(state.running) return;
+  if(!state.mission){ openMission(); return; }
+  state.running = true; state.stop = false; setSendState(); renderQuick();
+  try{
+    if(!state.messages.some(m => m.role === 'agent')){
+      await runIntros();
+      if(!state.stop) await runRoles();
+      if(!state.stop) await runBuild();
+    }else{
+      await runBuild();
+    }
+  }finally{
+    state.running = false; setSendState(); renderAll();
+  }
+}
+
+async function freeTalk(rounds){
+  if(state.running) return;
+  if(!state.messages.some(m => m.role === 'user')){ push({ role:'system', text:'اكتب موضوع الأول.' }); return; }
+  state.running = true; state.stop = false; setSendState();
+  push({ role:'system', text:'سايبهم يتكلموا مع بعض… دوس وقف في أي وقت.' });
+  for(let r = 0; r < rounds; r++){ if(state.stop) break; await runAll(); await new Promise(x => setTimeout(x, 350)); }
+  state.running = false; setSendState(); renderAll();
+}
+
+async function send(text){
+  if(state.running || !text.trim()) return;
+  state.running = true; state.stop = false; setSendState();
+  push({ role:'user', text: text.trim() });
+  await runAll();
+  state.running = false; setSendState(); renderAll();
+}
+
+function quickAsk(t){ $('#input').value = t; $('#input').focus(); }
+
+function setSendState(){
+  const b = $('#send');
+  b.classList.toggle('stop', state.running);
+  b.innerHTML = state.running
+    ? '<svg width="16" height="16" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></svg>'
+    : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 12.5 20.2 4.4c.7-.4 1.4.3 1.1 1L18 12l3.3 6.6c.3.7-.4 1.4-1.1 1L4 12.5Z" fill="currentColor" transform="scale(-1,1) translate(-24,0)"/></svg>';
+  $('#input').placeholder = state.mode === 'build'
+    ? (state.mission ? 'عدّل في الشغل: "خلي اللون أزرق" أو "زوّد شاشة إعدادات"' : 'اكتب فكرة التطبيق…')
+    : 'اكتب رسالة للوكلاء كلهم…';
+}
+
+function renderQuick(){
+  const q = $('#quick'); q.innerHTML = '';
+  const add = (label, cls, fn) => { const b = el('button','chip ' + (cls || ''), label); b.onclick = fn; q.appendChild(b); };
+  if(state.mode === 'build'){
+    if(!state.mission) add('اكتب المهمة', 'go', openMission);
+    else if(!state.messages.some(m => m.role === 'agent')) add('ابدأ الشغل', 'go', startOrContinue);
+    else add('جولة تنفيذ', 'go', () => { if(!state.running) startOrContinue(); });
+    add('نزّل الكود', 'dl', openCodeSheet);
+    add('هيكل الملفات', '', () => quickAsk('طلعوا هيكل الملفات النهائي كامل في بلوك code.'));
+    add('راجعوا وصلّحوا', '', () => quickAsk('راجعوا الكود، صلّحوا أي باج، واكتبوا النسخة النهائية كاملة.'));
+  }else{
+    add('خلّيهم يتكلموا لوحدهم', '', () => freeTalk(2));
+    add('فكرة مشروع', '', () => quickAsk('إيه رأيكم في فكرة متجر أونلاين لمستلزمات المدرسة؟'));
+    add('اسم للغرفة', '', () => quickAsk('اختاروا اسم للغرفة دي.'));
+    add('خناقة', '', () => quickAsk('مين فيكم الأذكى؟'));
+  }
+}
+
+/* ---------- bundle / download ---------- */
+function buildBundle(){
+  const blocks = allCodeBlocks();
+  if(!blocks.length) return null;
+  const full = blocks.filter(b => /<!DOCTYPE|<html[\s>]/i.test(b.code));
+  if(full.length){
+    const last = full[full.length - 1];
+    let code = last.code;
+    const jsPart  = blocks.filter(b => ['js','javascript'].includes(b.lang)).map(b => b.code).join('\n\n');
+    const cssPart = blocks.filter(b => b.lang === 'css').map(b => b.code).join('\n\n');
+    if(jsPart && !/<script[\s>]/i.test(code)){
+      code = code.replace(/<\/body>/i, '<scr' + 'ipt>\n' + jsPart + '\n</scr' + 'ipt>\n</body>');
+    }
+    if(cssPart && !/<style[\s>]/i.test(code)){
+      code = code.replace(/<\/head>/i, '<style>\n' + cssPart + '\n</style>\n</head>');
+    }
+    return { code, note:'آخر نسخة كاملة من الكود — كتبها ' + ((agentById(last.agent) || {}).name || 'وكيل') };
+  }
+  const css = blocks.filter(b => b.lang === 'css').map(b => b.code).join('\n\n');
+  const js  = blocks.filter(b => ['js','javascript'].includes(b.lang)).map(b => b.code).join('\n\n');
+  const body = blocks.filter(b => ['html','xml','svg'].includes(b.lang)).map(b => b.code).join('\n\n');
+  const title = (state.mission || 'التطبيق').slice(0, 40);
+  const code = [
+    '<!DOCTYPE html>', '<html lang="ar" dir="rtl">', '<head>', '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>' + esc(title) + '</title>', '<style>', css, '</style>', '</head>', '<body>',
+    body, '<scr'+'ipt>', js, '</scr'+'ipt>', '</body>', '</html>'
+  ].join('\n');
+  return { code, note:`مجمّع من ${blocks.length} بلوك كود (${Object.keys({}).length === 0 ? 'HTML + CSS + JS' : ''})` };
+}
+
+function openCodeSheet(){
+  const blocks = allCodeBlocks();
+  const hint = $('#codeHint'), list = $('#codeList');
+  list.innerHTML = '';
+  if(!blocks.length){
+    hint.textContent = 'لسه مفيش كود. دوس «ابدأ الشغل» والفريق هيطلع خطة وكود.';
+    $('#btnDownload').disabled = true; $('#btnPreview').disabled = true;
+  }else{
+    const b = buildBundle();
+    hint.textContent = b.note;
+    $('#btnDownload').disabled = false; $('#btnPreview').disabled = false;
+    blocks.slice(-8).forEach(x => {
+      const row = el('div','code');
+      const bar = el('div','bar');
+      bar.appendChild(el('span','lang', esc(x.lang || 'code')));
+      bar.appendChild(el('span', null, ((agentById(x.agent) || {}).name || '') + ' · ' + x.code.split('\n').length + ' سطر'));
+      row.appendChild(bar);
+      row.appendChild(el('pre', null, esc(x.code.slice(0, 600) + (x.code.length > 600 ? '\n…' : ''))));
+      list.appendChild(row);
+    });
+  }
+  openSheet('#sheetCode');
+}
+
+function bundleFile(){
+  const b = buildBundle();
+  if(!b) return null;
+  return { name:'app.html', blob:new Blob([b.code], { type:'text/html;charset=utf-8' }) };
+}
+function downloadCode(){
+  const f = bundleFile();
+  if(!f){ return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(f.blob);
+  a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  closeSheets();
+  push({ role:'system', text:'نزّلنا app.html — افتحه في المتصفح، هو التطبيق كامل في ملف واحد.' });
+}
+function previewCode(){
+  const f = bundleFile();
+  if(!f) return;
+  window.open(URL.createObjectURL(f.blob), '_blank');
+}
+
+/* ---------- sheets ---------- */
+function openSheet(id){
+  document.querySelectorAll('.sheet').forEach(s => { s.classList.remove('show'); s.setAttribute('aria-hidden','true'); });
+  const s = $(id);
+  s.classList.add('show'); s.setAttribute('aria-hidden','false');
+  $('#scrim').classList.add('show');
+}
+function closeSheets(){
+  document.querySelectorAll('.sheet').forEach(s => { s.classList.remove('show'); s.setAttribute('aria-hidden','true'); });
+  $('#scrim').classList.remove('show');
+}
+function openMission(){
+  $('#missionInput').value = state.mission || '';
+  openSheet('#sheetMission');
+  setTimeout(() => $('#missionInput').focus(), 320);
+}
+
+function fillSettings(){
+  const s = state.settings;
+  $('#provider').value = s.provider;
+  $('#apikey').value = s.key;
+  $('#model').value = s.model || PROVIDERS[s.provider].defaultModel;
+  $('#keyHelp').textContent = PROVIDERS[s.provider].help;
+}
+function setStatus(kind, text){
+  const n = $('#status');
+  n.className = 'status-line' + (kind ? ' ' + kind : '');
+  n.textContent = text || '';
+}
+
+/* ---------- wiring ---------- */
+$('#btnMissionSave').onclick = () => {
+  const v = $('#missionInput').value.trim();
+  if(!v) return;
+  const isNew = v !== state.mission;
+  state.mission = v;
+  save(); closeSheets();
+  if(isNew){ push({ role:'system', text:'المهمة اتسجلت — الفريق هيعرّف بنفسه ويوزّع الأدوار.' }); }
+  renderAll();
+  if(isNew && !state.messages.some(m => m.role === 'agent')) startOrContinue();
+};
+
+$('#tabBuild').onclick = () => { state.mode = 'build'; save(); renderAll(); setSendState(); };
+$('#tabChat').onclick  = () => { state.mode = 'chat';  save(); renderAll(); setSendState(); };
+
+$('#btnSettings').onclick = () => { fillSettings(); setStatus('', ''); openSheet('#sheetSettings'); };
+$('#bannerBtn').onclick = () => { fillSettings(); openSheet('#sheetSettings'); };
+$('#btnAgents').onclick = () => openSheet('#sheetAgents');
+$('#btnCloseAgents').onclick = closeSheets;
+$('#btnReset').onclick = () => {
+  state.messages = []; state.round = 0; state.phase = 0; save(); closeSheets(); renderAll();
+  push({ role:'system', text:'غرفة جديدة — المهمة لسه محفوظة.' });
+};
+$('#scrim').onclick = closeSheets;
+$('#btnDownload').onclick = downloadCode;
+$('#btnPreview').onclick = previewCode;
+
+$('#provider').onchange = e => {
+  const p = e.target.value;
+  $('#model').value = PROVIDERS[p].defaultModel;
+  $('#keyHelp').textContent = PROVIDERS[p].help;
+  setStatus('', '');
+};
+
+$('#btnModels').onclick = async () => {
+  const provider = $('#provider').value, key = $('#apikey').value.trim();
+  if(!key){ setStatus('bad','حط المفتاح الأول.'); return; }
+  setStatus('', 'بجيب الموديلات…');
+  try{
+    let list = [];
+    if(provider === 'gemini'){
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers:{ 'x-goog-api-key':key } });
+      const j = await r.json();
+      if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+      list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace('models/','')).filter(n => !n.includes('embedding'));
+    }else if(provider === 'openrouter'){
+      const r = await fetch('https://openrouter.ai/api/v1/models');
+      const j = await r.json();
+      list = (j.data || []).map(m => m.id).filter(id => id.endsWith(':free')).slice(0, 40);
+    }else{
+      const r = await fetch('https://api.groq.com/openai/v1/models', { headers:{ 'Authorization':'Bearer ' + key } });
+      const j = await r.json();
+      if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+      list = (j.data || []).map(m => m.id).filter(id => !/whisper|tts|guard|embed/i.test(id));
+    }
+    if(!list.length) throw new Error('مفيش موديلات ظاهرة للمفتاح ده');
+    const dl = document.getElementById('modelList') || document.createElement('datalist');
+    dl.id = 'modelList';
+    dl.innerHTML = list.map(m => '<option value="' + esc(m) + '"></option>').join('');
+    if(!dl.parentNode) document.body.appendChild(dl);
+    $('#model').setAttribute('list','modelList');
+    setStatus('ok', list.length + ' موديل متاح — افتح القايمة واختار. مثلًا: ' + list[0]);
+    $('#model').value = list.includes($('#model').value) ? $('#model').value : list[0];
+  }catch(err){
+    setStatus('bad', 'مقدرتش أجيب الموديلات: ' + err.message);
+  }
+};
+
+$('#btnSave').onclick = async () => {
+  const provider = $('#provider').value;
+  const key = $('#apikey').value.trim();
+  const model = $('#model').value.trim() || PROVIDERS[provider].defaultModel;
+  if(!key){ setStatus('bad','المفتاح فاضي.'); return; }
+  state.settings = { provider, key, model };
+  save(); renderAll();
+  setStatus('', 'بجرّب المفتاح…');
+  try{
+    const sys = 'انت مساعد. رد بكلمة واحدة بس.';
+    const t = provider === 'gemini'
+      ? await callGemini(sys, 'قول "تمام"', model, key)
+      : (provider === 'openrouter'
+        ? await callOpenAICompat('https://openrouter.ai/api/v1', sys, 'قول "تمام"', model, key, {'HTTP-Referer':location.origin,'X-Title':'Agents Room'})
+        : await callOpenAICompat('https://api.groq.com/openai/v1', sys, 'قول "تمام"', model, key));
+    setStatus('ok', 'شغّال ✅ الموديل رد: ' + t.slice(0,50));
+    push({ role:'system', text:'اتوصلنا بالموديل ' + model + ' — الفريق بقى شغال.' });
+    setTimeout(closeSheets, 900);
+  }catch(err){
+    setStatus('bad', 'المفتاح مش شغال: ' + err.message);
+  }
+};
+
+$('#btnClear').onclick = () => {
+  state.settings = { provider:'gemini', key:'', model:'gemini-2.5-flash' };
+  save(); fillSettings(); renderAll(); setStatus('ok','اتمسح. رجعنا لوضع العرض.');
+};
+
+$('#send').onclick = () => {
+  if(state.running){ state.stop = true; push({ role:'system', text:'وقفتهم.' }); return; }
+  const i = $('#input'); const t = i.value;
+  i.value = ''; i.style.height = 'auto';
+  if(t.trim()) send(t);
+};
+$('#input').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#send').click(); }
+});
+$('#input').addEventListener('input', e => {
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+});
+
+/* ---------- boot ---------- */
+load();
+state.phase = state.phase || 0;
+renderAll();
+setSendState();
+if(!state.mission) setTimeout(() => { if(!state.mission) openMission(); }, 500);
+</script>
+</body>
+</html>
