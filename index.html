@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b10">
-<meta name="app-version" content="1.4">
+<meta name="app-version" content="1.5">
 <title>غرفة الوكلاء — فريق يبني تطبيق</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0f14'/%3E%3Ccircle cx='34' cy='40' r='13' fill='%2361d3c8'/%3E%3Ccircle cx='66' cy='40' r='13' fill='%23c79bff'/%3E%3Ccircle cx='50' cy='68' r='13' fill='%23e3bd77'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,6 +179,27 @@
   .field input:focus,.field select:focus,.field textarea:focus{border-color:#33507a}
   .field .row{display:flex;gap:8px}
   .field .row input{flex:1}
+  .select-like{width:100%;display:flex;align-items:center;gap:8px;background:#0b1219;border:1px solid var(--line);
+    border-radius:13px;padding:12px 13px;font-size:14px;color:var(--text);text-align:start}
+  .select-like span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .select-like svg{color:#7f90a6;flex:0 0 auto}
+  .select-like:active{background:#0e161f}
+  .model-menu{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:#0a1017;overflow:hidden}
+  .mm-list{max-height:210px;overflow-y:auto}
+  .mm-list::-webkit-scrollbar{width:5px}
+  .mm-list::-webkit-scrollbar-thumb{background:#243040;border-radius:9px}
+  .mm-item{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;font-size:12.5px;color:#cfdcec;
+    border-bottom:1px solid #131c26;text-align:start;direction:ltr;font-family:ui-monospace,Menlo,monospace}
+  .mm-item:last-child{border-bottom:0}
+  .mm-item.on{background:rgba(72,211,154,.10);color:#a7f3d4}
+  .mm-item .tick{margin-inline-start:auto;color:var(--ok);font-size:12px;opacity:0}
+  .mm-item.on .tick{opacity:1}
+  .mm-empty{padding:14px 12px;font-size:12px;color:var(--muted);text-align:center}
+  .mm-manual{display:flex;gap:7px;padding:9px;border-top:1px solid #18222e;background:#0d141c}
+  .mm-manual input{flex:1;min-width:0;background:#0b1219;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12.5px;outline:0;color:var(--text)}
+  .mm-foot{padding:0 9px 9px;background:#0d141c}
+  .mm-foot .mini{width:100%;padding:9px;font-size:11.5px}
+  .mini.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);color:#b9c7da}
   .mini{padding:0 13px;border-radius:13px;background:rgba(107,155,255,.14);border:1px solid rgba(107,155,255,.28);
     color:#b9cdfb;font-size:12px;font-weight:700;white-space:nowrap}
   .actions{display:flex;gap:8px;margin-top:14px}
@@ -274,10 +295,21 @@
     <input id="apikey" type="password" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" dir="ltr">
   </div>
   <div class="field">
-    <label for="model">الموديل</label>
-    <div class="row">
-      <input id="model" placeholder="اسم الموديل" dir="ltr" spellcheck="false">
-      <button class="mini" id="btnModels">هات المتاح</button>
+    <label>الموديل</label>
+    <button type="button" class="select-like" id="modelBtn" aria-haspopup="listbox" aria-expanded="false">
+      <span id="modelLabel" dir="ltr">—</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <input id="model" type="hidden">
+    <div class="model-menu" id="modelMenu" hidden>
+      <div class="mm-list" id="modelList" role="listbox"></div>
+      <div class="mm-manual">
+        <input id="modelManual" placeholder="أو اكتب اسم الموديل بنفسك" dir="ltr" spellcheck="false" autocomplete="off">
+        <button type="button" class="mini" id="modelManualBtn">استخدم</button>
+      </div>
+      <div class="mm-foot">
+        <button type="button" class="mini ghost" id="btnModels">تحديث القايمة من الحساب</button>
+      </div>
     </div>
   </div>
   <div id="status" class="status-line"></div>
@@ -1145,6 +1177,7 @@ function openSheet(id){
   $('#scrim').classList.add('show');
 }
 function closeSheets(){
+  toggleModelMenu(false);
   document.querySelectorAll('.sheet').forEach(s => { s.classList.remove('show'); s.setAttribute('aria-hidden','true'); });
   $('#scrim').classList.remove('show');
 }
@@ -1159,6 +1192,7 @@ function fillSettings(){
   $('#provider').value = s.provider;
   $('#apikey').value = s.key;
   $('#model').value = s.model || PROVIDERS[s.provider].defaultModel;
+  syncModelUI();
   $('#keyHelp').textContent = PROVIDERS[s.provider].help;
 }
 function setStatus(kind, text){
@@ -1202,6 +1236,48 @@ $('#provider').onchange = e => {
   if($('#apikey').value.trim().length > 15) autoPickModel(true);
 };
 
+let MODEL_CACHE = [];
+
+function syncModelUI(){
+  const v = ($('#model') && $('#model').value) || '';
+  const lab = document.getElementById('modelLabel');
+  if (lab) lab.textContent = v || 'اختار موديل';
+  document.querySelectorAll('#modelList .mm-item').forEach(b => b.classList.toggle('on', b.dataset.id === v));
+}
+
+function renderModelMenu(list){
+  MODEL_CACHE = list || MODEL_CACHE;
+  const box = document.getElementById('modelList');
+  if (!box) return;
+  if (!MODEL_CACHE.length){
+    box.innerHTML = '<div class="mm-empty">لسه مفيش قايمة — حط المفتاح ودوس «تحديث القايمة من الحساب».</div>';
+  } else {
+    box.innerHTML = MODEL_CACHE.map(m =>
+      '<button type="button" class="mm-item' + (m === $('#model').value ? ' on' : '') + '" data-id="' + esc(m) + '" role="option">' +
+      '<span>' + esc(m) + '</span><span class="tick">✓</span></button>'
+    ).join('');
+    box.querySelectorAll('.mm-item').forEach(b => {
+      b.onclick = () => {
+        $('#model').value = b.dataset.id;
+        syncModelUI();
+        toggleModelMenu(false);
+        setStatus('ok', 'الموديل: ' + b.dataset.id);
+      };
+    });
+  }
+  syncModelUI();
+}
+
+function toggleModelMenu(open){
+  const menu = document.getElementById('modelMenu');
+  const btn = document.getElementById('modelBtn');
+  if (!menu) return;
+  const willOpen = (open === undefined) ? menu.hidden : open;
+  menu.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+  if (willOpen && !MODEL_CACHE.length) autoPickModel(false);
+}
+
 async function autoPickModel(silent){
   const provider = $('#provider').value;
   const key = $('#apikey').value.trim();
@@ -1213,11 +1289,10 @@ async function autoPickModel(silent){
     const dl = document.getElementById('modelList') || document.createElement('datalist');
     dl.id = 'modelList';
     dl.innerHTML = list.map(m => '<option value="' + esc(m) + '"></option>').join('');
-    if(!dl.parentNode) document.body.appendChild(dl);
-    $('#model').setAttribute('list','modelList');
     const cur = $('#model').value.trim();
     if(!cur || list.indexOf(cur) === -1) $('#model').value = list[0];
-    setStatus('ok', list.length + ' موديل متاح — اخترنا «' + $('#model').value + '». تقدر تغيّره من القايمة.');
+    renderModelMenu(list);
+    setStatus('ok', list.length + ' موديل شات متاح — اخترنا «' + $('#model').value + '». دوس على الخانة تشوف الباقي.');
     return list;
   }catch(err){
     if(!silent) setStatus('bad', 'مقدرتش أجيب الموديلات: ' + err.message);
@@ -1226,6 +1301,16 @@ async function autoPickModel(silent){
 }
 
 $('#btnModels').onclick = () => autoPickModel(false);
+$('#modelBtn').onclick = (e) => { e.stopPropagation(); toggleModelMenu(); };
+$('#modelManualBtn').onclick = () => {
+  const v = $('#modelManual').value.trim();
+  if (!v) return;
+  $('#model').value = v;
+  $('#modelManual').value = '';
+  syncModelUI(); toggleModelMenu(false);
+  setStatus('ok', 'الموديل: ' + v);
+};
+$('#modelManual').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#modelManualBtn').click(); } });
 
 let keyTimer = null;
 $('#apikey').addEventListener('input', () => {
